@@ -70,6 +70,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             .arg(Arg::with_name("format")
                 .help("输出格式 (text/json/html)")
                 .long("format")
+                .takes_value(true)
                 .possible_values(&["text", "json", "html"]))
             .arg(Arg::with_name("max-depth")
                 .help("最大递归深度")
@@ -176,7 +177,7 @@ fn print_supported_languages() {
 fn run_python_parser(directory: &str, config: &Config) -> Result<(), Box<dyn Error>> {
     println!("运行Python代码解析器...");
 
-    let parser_path = Path::new("pythonAPI.py");
+    let parser_path = Path::new("src/pythonAPI.py");
     if !parser_path.exists() {
         return Err(format!("未找到Python解析器脚本: {}", parser_path.display()).into());
     }
@@ -200,44 +201,37 @@ fn run_python_parser(directory: &str, config: &Config) -> Result<(), Box<dyn Err
 fn run_rust_parser(directory: &str, config: &Config) -> Result<(), Box<dyn Error>> {
     println!("运行Rust代码解析器...");
 
-    let parser_path = Path::new("rustAPI.rs");
-    if !parser_path.exists() {
-        return Err(format!("未找到Rust解析器脚本: {}", parser_path.display()).into());
+    // 使用库函数直接解析
+    let result = code_parser::rust_api::analyze_rust_directory(directory)?;
+
+    // 根据配置输出格式
+    match config.output_format.as_str() {
+        "json" => {
+            println!("{}", serde_json::to_string_pretty(&result)?);
+        }
+        "text" | _ => {
+            for file in result.files {
+                println!("文件: {}", file.path);
+                for function in file.functions {
+                    println!("  - {} ({}, async: {})", function.name, function.type_, function.async_);
+                }
+                for class in file.classes {
+                    println!("  类: {}", class.name);
+                    for method in class.methods {
+                        println!("    - {} ({}, async: {}, static: {})", method.name, method.type_, method.async_, method.static_);
+                    }
+                }
+            }
+        }
     }
 
-    println!("编译Rust解析器...");
-    let output_path = "rustAPI";
-
-    let compile_status = Command::new("rustc")
-        .arg(parser_path)
-        .arg("-o")
-        .arg(output_path)
-        .status()?;
-
-    if !compile_status.success() {
-        return Err(format!("Rust解析器编译失败，退出代码: {:?}", compile_status.code()).into());
-    }
-
-    println!("执行Rust解析器...");
-    let mut command = Command::new(output_path);
-    command.arg(directory)
-           .arg("--format")
-           .arg(&config.output_format)
-           .arg("--max-depth")
-           .arg(config.max_depth.to_string());
-
-    for dir in &config.ignore_dirs {
-        command.arg("--ignore-dir").arg(dir);
-    }
-
-    let status = command.status()?;
-    check_status(status, "Rust解析器")
+    Ok(())
 }
 
 fn run_javascript_parser(directory: &str, config: &Config) -> Result<(), Box<dyn Error>> {
     println!("运行JavaScript代码解析器...");
 
-    let parser_path = Path::new("javascriptAPI.js");
+    let parser_path = Path::new("src/javascriptAPI.js");
     if !parser_path.exists() {
         return Err(format!("未找到JavaScript解析器脚本: {}", parser_path.display()).into());
     }
@@ -261,7 +255,7 @@ fn run_javascript_parser(directory: &str, config: &Config) -> Result<(), Box<dyn
 fn run_java_parser(directory: &str, config: &Config) -> Result<(), Box<dyn Error>> {
     println!("运行Java代码解析器...");
 
-    let parser_path = Path::new("javaAPI.java");
+    let parser_path = Path::new("src/JavaAPI.java");
     if !parser_path.exists() {
         return Err(format!("未找到Java解析器脚本: {}", parser_path.display()).into());
     }
@@ -294,7 +288,7 @@ fn run_java_parser(directory: &str, config: &Config) -> Result<(), Box<dyn Error
 fn run_c_parser(directory: &str, config: &Config) -> Result<(), Box<dyn Error>> {
     println!("运行C代码解析器...");
 
-    let parser_path = Path::new("cAPI.c");
+    let parser_path = Path::new("src/cAPI.c");
     if !parser_path.exists() {
         return Err(format!("未找到C解析器脚本: {}", parser_path.display()).into());
     }
@@ -331,7 +325,7 @@ fn run_c_parser(directory: &str, config: &Config) -> Result<(), Box<dyn Error>> 
 fn run_cpp_parser(directory: &str, config: &Config) -> Result<(), Box<dyn Error>> {
     println!("运行C++代码解析器...");
 
-    let parser_path = Path::new("cppAPI.cpp");
+    let parser_path = Path::new("src/cppAPI.cpp");
     if !parser_path.exists() {
         return Err(format!("未找到C++解析器脚本: {}", parser_path.display()).into());
     }

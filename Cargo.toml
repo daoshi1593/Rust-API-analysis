@@ -8,7 +8,11 @@ license = "MIT"
 
 [lib]
 name = "code_parser"
-path = "src/rustAPI.rs"
+path = "src/lib.rs"
+
+[[bin]]
+name = "main"
+path = "src/main.rs"
 
 [dependencies]
 clap = "2.33"

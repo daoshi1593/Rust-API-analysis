@@ -42,9 +42,10 @@ pub const LAMBDA: fn(i32) -> i32 = |x| x * 2;
         .arg("run")
         .arg("--")
         .arg("analyze")
-        .arg("--lang")
         .arg("rust")
         .arg(&test_dir.path)
+        .arg("--format")
+        .arg("json")
         .output()
         .unwrap();
 
@@ -143,9 +144,10 @@ impl<T: Display> Printable for Data<T> {
         .arg("run")
         .arg("--")
         .arg("analyze")
-        .arg("--lang")
         .arg("rust")
         .arg(&test_dir.path)
+        .arg("--format")
+        .arg("json")
         .output()
         .unwrap();
 
@@ -221,9 +223,10 @@ impl MacroStruct {
         .arg("run")
         .arg("--")
         .arg("analyze")
-        .arg("--lang")
         .arg("rust")
         .arg(&test_dir.path)
+        .arg("--format")
+        .arg("json")
         .output()
         .unwrap();
 

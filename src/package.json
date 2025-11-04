@@ -1,0 +1,23 @@
+{
+  "name": "javascript-api-parser",
+  "version": "1.0.0",
+  "description": "JavaScript API parser for multi-language code analysis tool",
+  "main": "javascriptAPI.js",
+  "scripts": {
+    "start": "node javascriptAPI.js"
+  },
+  "dependencies": {
+    "@babel/parser": "^7.23.0",
+    "@babel/traverse": "^7.23.0",
+    "@babel/types": "^7.23.0",
+    "@babel/generator": "^7.23.0"
+  },
+  "keywords": [
+    "javascript",
+    "parser",
+    "ast",
+    "babel"
+  ],
+  "author": "",
+  "license": "MIT"
+}

@@ -94,8 +94,8 @@ while true; do
     
     case $choice in
         1) check_env ;;
-        2) analyze_project "Rust" "./src/rustAPI" ;;
-        3) analyze_project "Python" "python src/pythonAPI.py" ;;
+        2) analyze_project "Rust" "cargo run -- analyze rust" ;;
+        3) analyze_project "Python" "python3 src/pythonAPI.py" ;;
         4) analyze_project "JavaScript" "node src/javascriptAPI.js" ;;
         5) analyze_project "Java" "java -cp . src.JavaAPI" ;;
         6) analyze_project "C/C++" "./src/parser" ;;
